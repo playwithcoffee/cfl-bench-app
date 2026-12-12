@@ -1,0 +1,33 @@
+import {validReport as delivery} from './plan.js';
+const expected=[
+  [3316659283,844880207,328837945],[267856,4194816,67117056],
+  [276819544,16776576,4294965248],[6628,110922,1778432]
+];
+const time=x=>Number.isFinite(x)&&x>=0;
+export function validReport(data,manifest){
+  if(data?.schema!==6 || !delivery({...data,schema:5},manifest)) return false;
+  if(data.status==='HOLD') return true;
+  const {lab,offline}=data;
+  if(!offline || !(offline.cacheOnly===true && offline.moves===255 && time(offline.replayAndLoadMs) ||
+    offline.skipped==='insecure' || offline.skipped==='unsupported')) return false;
+  if(lab?.batches?.length!==12 || lab.allocations?.length!==6 || lab.stress?.length!==4 ||
+     lab.idleFrameMs?.count!==30 || lab.wasmBytes!==131072) return false;
+  for(const [i,row] of lab.batches.entries()){
+    const op=Math.floor(i/3);
+    if(row?.name!==['crc32c','uleb128','read32le','saturatingAdd8'][op] ||
+      row.size!==[64,1024,16384][i%3] || row.expected!==expected[op][i%3]) return false;
+    for(const key of ['js','wasm','resident']){
+      if(row[key]?.length!==5 || !row[key].every(s=>Number.isSafeInteger(s.count)&&s.count>0&&
+         time(s.ms)&&s.digest===(Math.imul(row.expected,s.count)>>>0))) return false;
+    }
+  }
+  for(const [i,row] of lab.allocations.entries()){
+    if(row.size!==[4096,65536,1048576][i>>1] || row.reuse!==Boolean(i%2) ||
+      row.count*row.size!==4194304 || !time(row.ms) || row.digest!==[130560,2016,6][i>>1]) return false;
+  }
+  return lab.stress.every((r,i)=>r.kind===['js','wasm','wasm','js'][i] &&
+    r.thread===['main','worker','main','worker'][i] && time(r.elapsed) &&
+    r.count===lab.stress[0].count && Number.isSafeInteger(r.count) && r.count>0 && r.elapsed>=(data.rounds===3?20000:2000) && r.frameGapMs.count>0 &&
+    r.timerDelayMs.count>0 && r.windows.length>0 &&
+    r.windows.every(w=>w===null || (w.bytes===w.batches*r.count*16384 && w.bytes>0 && time(w.computeMs))));
+}

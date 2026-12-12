@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Move Offline</title><link rel="manifest" href="./app.webmanifest">
+<style>body{font:18px/1.4 system-ui;color:#083c35;background:#edf5ec;padding:1em}a{color:#064e41}</style>
+<h1>First Move</h1><p id="message">Opening cached journal…</p><a hidden>Save offline receipt</a>
+<script type="module">
+const message=document.querySelector('p');
+try{
+  if(!navigator.serviceWorker.controller) throw Error('No cache controller');
+  const start=performance.now();
+  const [{replayTurnJournal},{bind},binary,input]=await Promise.all([
+    import('./single.js'),import('./bridge.js'),fetch('./compact.wasm'),fetch('./255.bin')]);
+  const {instance}=await WebAssembly.instantiate(await binary.arrayBuffer());
+  const bytes=new Uint8Array(await input.arrayBuffer());
+  const a=replayTurnJournal(bytes),b=bind(instance,{}).replay(bytes);
+  if(a.nextTurn!==256n || b.nextTurn!==256n || !a.board.every((x,i)=>b.board[i]===x))
+    throw Error('Replay mismatch');
+  const result={cacheOnly:true,moves:255,replayAndLoadMs:performance.now()-start,
+    standalone:matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
+    onlineHint:navigator.onLine};
+  message.textContent='PASS · 255 moves from cache · '+(result.standalone?'standalone':'browser');
+  const link=document.querySelector('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(result)],{type:'application/json'}));
+  link.download='FirstMove-Offline.json';
+  link.hidden=false;
+  if(parent!==window) parent.postMessage({result},location.origin);
+}catch(e){
+  message.textContent=String(e);
+  if(parent!==window) parent.postMessage({error:String(e)},location.origin);
+}
+</script></html>
