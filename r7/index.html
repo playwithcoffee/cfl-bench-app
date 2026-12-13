@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>First Move R7 · CFL Bench</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5ee;color:#102e33;font:16px/1.5 system-ui,sans-serif}main{max-width:960px;margin:auto;padding:clamp(14px,4vw,36px)}
+small{font:600 12px monospace;letter-spacing:.1em;color:#146b61}h1{font-size:clamp(40px,8vw,70px);letter-spacing:-.065em;line-height:1;margin:15px 0}p{max-width:68ch}
+section{background:white;padding:20px;border:1px solid #d1ddd9;border-radius:16px;margin:15px 0}
+.grid{display:grid;grid-template-columns:1fr 265px;gap:16px}iframe{width:100%;height:265px;border:none;border-radius:14px;background:#102e33}
+button,input,select{padding:11px;border:1px solid #acbbb5;border-radius:9px;font:inherit;max-width:100%}button{background:#076552;color:white;font-weight:650;cursor:pointer;margin-top:12px}button:disabled{opacity:.55}progress{width:100%;accent-color:#076552}table{width:100%;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{text-align:right;padding:8px 3px;border-top:1px solid #ddd}th:first-child,td:first-child{text-align:left}h2{font-size:19px;margin:0 0 10px}footer{color:#466461;font-size:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}iframe{height:175px}section{padding:12px}table{font-size:13px}}
+
+input,select{display:block;width:100%;margin:6px 0}input[type=checkbox]{display:inline;width:auto}
+#notice{font-size:14px;color:#466461}#status{overflow-wrap:anywhere;font-weight:650}
+@media(max-width:500px){main{padding:10px}h1{font-size:36px}p{margin:6px 0}.grid{gap:8px}iframe{height:145px}section{margin:8px 0}table{font-size:12px}}
+</style>
+<main><small>CFL BENCH / MOBILE · R7</small><h1>First Move</h1>
+<p>Compare the first board render, downloaded code and repeated journal replay across five builds. Keep this tab visible until the run finishes.</p>
+<section class="grid"><div><h2>Mobile suite</h2>
+<input id="label" placeholder="Device label (optional)" aria-label="Device label" maxlength="64">
+<select id="rounds" aria-label="Rounds"><option value="3">3 rounds · 240 launches</option><option value="1">Quick · 80 launches</option></select>
+<select id="sequence" aria-label="Measurement order"><option value="A">Order A · standard</option><option value="B">Order B · mirrored</option></select>
+<p>Direct and simulated slow delivery, each with and without an 8 MiB buffer. Then compare four CFL operations, allocation and reuse, and sustained main-thread and worker loads. Keep the screen awake for several minutes. For a second run after cooldown, choose order B. Quick mode gives one observation per setting.</p>
+<p id="notice">Results stay on this device. Download the JSON after the run.</p>
+<div><button id="run" disabled>Run Complete Suite</button> <button id="save" disabled>Download JSON</button></div>
+<p role="status" id="status">Loading the benchmark…</p>
+<button hidden id="tap" type="button">Tap to sample interaction delay</button><p id="coverage"></p><a id="offline" hidden href="./offline/index.html">Open offline test app</a>
+<progress value="0" max="1"></progress></div>
+<iframe title="Live replay" srcdoc="<body style='display:grid;place-items:center;background:#102e33;color:#a4e4cc;font:15px system-ui'>Waiting for replay</body>"></iframe></section>
+<section><h2>First board · median times</h2>
+<p id="profile"></p><table><thead><tr><th>Build</th><th>Moves</th><th>Fetch ms</th><th>Cache ms</th><th>Warm µs</th></tr></thead><tbody></tbody></table>
+<p>Ready uses two animation frames after board creation. Cache trials only read verified responses from the preceding fetch. Warm measures a complete replay after initialization. Serial loads the bridge first. Parallel and stream start both requests together. Hybrid starts in JS and then streams Wasm.</p></section>
+<section hidden id="results"><h2>Run quality</h2><p id="counts"></p>
+<h2>Wasm speedup including copy</h2>
+<table><thead><tr><th>Operation</th><th>Bytes</th><th>Median</th><th>Middle 50%</th></tr></thead><tbody id="metrics"></tbody></table>
+<p>Above 1× favors Wasm. Below 1× favors JS. Nine paired samples per row. Flags retain all samples in the report.</p></section>
+<footer>The report includes repeated URLs, raw resource timings, hashes, available JS heap estimates and Wasm copy costs. The slow profile adds 150 ms plus a 1.5 Mbps body delay on fresh requests via a service worker.</footer></main>
+<script type="module" src="./dashboard.js" onerror="document.getElementById('status').textContent='Loading failed. Reload this page in your browser.'"></script></html>
