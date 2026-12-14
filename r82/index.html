@@ -1,0 +1,28 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First Move · R8.2</title>
+<style>
+body{background:#091c22;color:#e7f7f6;font:16px/1.5 system-ui;margin:24px auto;max-width:580px;padding:0 16px}
+h1{font-size:36px;margin:4px 0;letter-spacing:-1.5px}small,output{color:#75ead3;font-weight:650}
+p{color:#bdd0d2;margin:8px 0 18px}section{padding:16px;background:#123039;border-radius:18px}
+select,button{width:100%;padding:13px;border:0;border-radius:10px;font:inherit;font-weight:650;background:#244953;color:white}
+button{background:#75ead3;color:#091c22;margin:6px 0}button:disabled{opacity:.45}label,output{display:block;margin:12px 0}
+progress{width:100%;accent-color:#75ead3}iframe{border:0;width:4px;height:4px;position:fixed;top:0;left:0;opacity:.01}
+table{width:100%;font:12px system-ui;font-variant-numeric:tabular-nums;text-align:left}td{border-top:1px solid #244953;padding:6px 0}
+#tap{position:fixed;bottom:10vh;left:5%;width:90%;height:32vh;font-size:22px;touch-action:manipulation;background:#ffe094}</style>
+<small>CFL BENCH　/　MOBILE　·　R8.2</small>
+<h1>First Move</h1>
+<p>Compare four operations across 18 sizes, then measure worker messages, buffer reuse and sustained load.</p>
+<section>
+<select id="order" aria-label="Order"><option value="A">Order A · standard</option><option value="B">Order B · mirrored</option></select>
+<label><input id="guided" type="checkbox"> Touch only · 4 × 6 seconds</label>
+<button id="run" disabled>Run benchmark</button>
+<output id="status">Loading diagnostic…</output><progress id="progress" max="29" value="0"></progress>
+<button id="tap" hidden>Tap once per block</button>
+<button id="save" disabled>Download JSON</button>
+</section>
+<p>Keep the screen awake. Leave interaction off for the first two runs. Reports include browser details and stay on this device.</p>
+<h3>Sustained CRC32C · MiB/s</h3>
+<table><thead><tr><th>Path</th><th>Rate</th><th>Drift</th><th>Taps</th></tr></thead><tbody id="results"></tbody></table>
+<p id="note">Above 16 KiB each job processes independent 16 KiB chunks. For touch mode tap repeatedly while the target is visible.</p>
+<iframe title="Replay verification" id="player"></iframe>
+<script type="module" src="app.js"></script></html>
