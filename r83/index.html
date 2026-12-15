@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First Move · R8.3</title>
+<style>
+*{box-sizing:border-box}body{background:#10242a;color:#eef7ef;margin:auto;padding:22px 18px;font:16px/1.45 system-ui;max-width:490px}h1{font-size:36px;letter-spacing:-1px;margin:8px 0}small{letter-spacing:2px;color:#83ded2}button,label{display:block;border:0;border-radius:12px;padding:14px;background:#aff2b8;color:#13242a;font:inherit;font-weight:650;text-align:center;cursor:pointer;margin:6px 0;width:100%}label{background:#23434b;color:white}input{max-width:100%}button:disabled{opacity:.6}#board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}#board button{margin:0;aspect-ratio:1;background:#26505a;color:white;font-size:20px;padding:0}#board .marked{background:#f7ba78;color:#152733;opacity:1}#board .played{background:#aff2b8;color:#152733;opacity:1}progress{width:100%;accent-color:#aff2b8}pre{font:14px/1.6 monospace;white-space:pre-wrap} [hidden]{display:none!important}
+</style>
+<small>CHAPLIN / MOBILE LAB &nbsp; R8.3</small><h1>First Move</h1>
+<section id="menu"><p>Open a 32-move game. Play one empty tile per engine, then tap during each load test. Keep this page visible.</p>
+<label>Private Pwasome module<input type="file" id="file"></label>
+<button id="a" disabled>Run A · JS first</button><button id="b" disabled>Run B · Hybrid first</button></section>
+<p id="status" role="status">Preparing offline files…</p><progress max="6" value="0"></progress>
+<div id="board"></div><button id="tap" hidden>Tap repeatedly</button><pre></pre><button id="save" hidden>Save report</button><button id="again" hidden>Start over</button>
+<script type="module" src="app.js"></script></html>
