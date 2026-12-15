@@ -1,0 +1,168 @@
+{
+  "campaign": "CML_N4EW4_R1",
+  "files": {
+    "F02.mjs": {
+      "bytes": 35676,
+      "sha256": "d6ac073086d0b6b8f8fdf4c8e429aa191fbf5efc9cf79b64ed7acbeff19fbff5"
+    },
+    "F02.wasm": {
+      "bytes": 130032,
+      "sha256": "b77f95e8c7baa57bef9758d05a7475369c6dc8c09a9b30a29a4d76d367e2a572"
+    },
+    "F02C.mjs": {
+      "bytes": 35678,
+      "sha256": "8afe42db7a488ff21ccf939cce7130876c0a5860e08c416d2290e4eef8369b7b"
+    },
+    "F02C.wasm": {
+      "bytes": 130303,
+      "sha256": "4b98c8cdfca489de4e154955fec32773da005db05fd82838ad633d47d8d38c57"
+    },
+    "F02M.mjs": {
+      "bytes": 35678,
+      "sha256": "ddc2f8448163d915cf06059a8182bf4f16d87bf47de41411c7685d1877173940"
+    },
+    "F02M.wasm": {
+      "bytes": 130195,
+      "sha256": "4a0f708788527f0a75ffb49bf7ccf13ff78dd76147aa0095268fecda59b28142"
+    },
+    "H.mjs": {
+      "bytes": 35672,
+      "sha256": "48f110cb8feec03728b93b97d950cc4860603ff8d28903f61738542a8f8ffe8a"
+    },
+    "H.wasm": {
+      "bytes": 130011,
+      "sha256": "b94a507dacfe955f3c9d3e05998b9a0d79415fb868d3066fda6ee90d7c32c36d"
+    },
+    "I245.mjs": {
+      "bytes": 35678,
+      "sha256": "4ac19f27defbfbd941b1308efd3e134c01dee22ad0b3d5599e656fd978b7aa10"
+    },
+    "I245.wasm": {
+      "bytes": 130466,
+      "sha256": "4198d524a843630af7181ae842cca5be79627b3989efc2fbe4a2ae42b73863a4"
+    },
+    "app.mjs": {
+      "bytes": 3783,
+      "sha256": "b851dee0f61b1d9937b442d4b62c22d9d7ba53e2e7899deff8de7ec65e1d5ece"
+    },
+    "engine.mjs": {
+      "bytes": 1316,
+      "sha256": "008cb541f1276bacb3f40faec24bf816e23373a6cf66dafb84e7ccef65a0aa3d"
+    },
+    "index.html": {
+      "bytes": 3061,
+      "sha256": "d0ecc51d63c1579d4cbc93841d57a8c02667d57075be6bf928c46f69f1ffea39"
+    },
+    "oracle.json": {
+      "bytes": 227198,
+      "sha256": "62a99dbdbd1be89252edaccac2837233934b93c35634b4701ff5b8d7bc6dac54"
+    },
+    "worker.mjs": {
+      "bytes": 3052,
+      "sha256": "5e405b12d4262c943251b55600de5b99abdc2f89c3051dda345ada0de7a7e790"
+    }
+  },
+  "orders": {
+    "17": [
+      [
+        0,
+        1,
+        4,
+        2,
+        3
+      ],
+      [
+        1,
+        2,
+        0,
+        3,
+        4
+      ],
+      [
+        2,
+        3,
+        1,
+        4,
+        0
+      ],
+      [
+        3,
+        4,
+        2,
+        0,
+        1
+      ],
+      [
+        4,
+        0,
+        3,
+        1,
+        2
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    ],
+    "293": [
+      [
+        3,
+        2,
+        4,
+        1,
+        0
+      ],
+      [
+        4,
+        3,
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        4,
+        1,
+        3,
+        2
+      ],
+      [
+        1,
+        0,
+        2,
+        4,
+        3
+      ],
+      [
+        2,
+        1,
+        3,
+        0,
+        4
+      ],
+      [
+        1,
+        2,
+        3,
+        4,
+        0
+      ]
+    ]
+  },
+  "retained_candidate_sha256": "c7687893518d59e632ad6fb9394f733c02e52f8ba1207453c9b9535a778259c3",
+  "schema": 1,
+  "scope": "wasm32-browser-research",
+  "source_sha256": "e8a32bbbdbadaed54fc537ad891078cdb16225313743272a523c182fd21c2358",
+  "toolchain": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)",
+  "variants": [
+    "H",
+    "F02",
+    "F02C",
+    "F02M",
+    "I245"
+  ],
+  "wrapper_sha256": "74488afcac92c0e30c4ba003026505784e89aa4c8fb44179e9885b406b8ce777"
+}
