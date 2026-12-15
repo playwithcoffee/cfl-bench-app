@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c2123"><title>First Move · One tap</title>
+<style>
+*{box-sizing:border-box}body{background:#0c2123;color:#f3fff8;font:16px/1.5 system-ui;margin:auto;padding:clamp(18px,5vw,32px);max-width:472px}
+header{display:flex;justify-content:space-between;color:#8bdfbf;font:600 12px monospace;letter-spacing:1.6px}
+h1{font-size:42px;letter-spacing:-2px;line-height:1.15;margin:24px 0 6px}
+p{margin:10px 0;color:#c2d6d3}button{display:block;font:700 17px system-ui;background:#adf9bf;color:#103732;border:0;padding:18px;border-radius:15px;width:100%;cursor:pointer}
+button:disabled{opacity:.55}#board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(52vw,26vh,220px);margin:22px auto}
+#board button{aspect-ratio:1;border-radius:22%;padding:0;font-size:20px;background:#224347;color:#628882;opacity:1}
+#board .marked{color:#fabb7a}#board .played{background:#adf9bf;color:#103732}
+progress{width:100%;height:9px;accent-color:#adf9bf}#status{font-weight:600;color:#f3fff8}
+pre{white-space:pre-wrap;font:13px/1.6 monospace;color:#ade6d2}footer{font-size:13px;color:#9db7b6;margin-top:18px}
+[hidden]{display:none!important}
+</style>
+<header><span>CHAPLIN / CFL</span><span>R8.3 · ONE TAP</span></header>
+<h1>First Move</h1>
+<p id="intro">Three engines. Two test orders. One report.<br>Keep this tab visible for about a minute.</p>
+<div id="board" aria-hidden="true"></div>
+<progress max="12" value="0" hidden></progress>
+<p id="status" role="status">Ready to test</p>
+<button id="start">Start benchmark</button>
+<button id="tap" hidden>Optional · Tap to sample input delay</button>
+<pre></pre><button id="save" hidden>Save report again</button>
+<footer id="info">The test plays every move automatically. Results stay on this device.</footer>
+<script type="module" src="app.js"></script></html>
