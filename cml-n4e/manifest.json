@@ -1,0 +1,54 @@
+{
+  "campaign": "CML_N4E_W1_R5",
+  "files": {
+    "F02.mjs": {
+      "bytes": 35676,
+      "sha256": "d6ac073086d0b6b8f8fdf4c8e429aa191fbf5efc9cf79b64ed7acbeff19fbff5"
+    },
+    "F02.wasm": {
+      "bytes": 130032,
+      "sha256": "b77f95e8c7baa57bef9758d05a7475369c6dc8c09a9b30a29a4d76d367e2a572"
+    },
+    "H.mjs": {
+      "bytes": 35672,
+      "sha256": "48f110cb8feec03728b93b97d950cc4860603ff8d28903f61738542a8f8ffe8a"
+    },
+    "H.wasm": {
+      "bytes": 130011,
+      "sha256": "b94a507dacfe955f3c9d3e05998b9a0d79415fb868d3066fda6ee90d7c32c36d"
+    },
+    "I245.mjs": {
+      "bytes": 35678,
+      "sha256": "4ac19f27defbfbd941b1308efd3e134c01dee22ad0b3d5599e656fd978b7aa10"
+    },
+    "I245.wasm": {
+      "bytes": 130466,
+      "sha256": "4198d524a843630af7181ae842cca5be79627b3989efc2fbe4a2ae42b73863a4"
+    },
+    "app.mjs": {
+      "bytes": 3686,
+      "sha256": "286dd687f5613a6f6e7a72df376f0f9dbaee543a57fb0dc4edb8a80fd4c1b9ee"
+    },
+    "engine.mjs": {
+      "bytes": 1126,
+      "sha256": "a04b06d48025eefc0b89fe7c8ded7e93bfe15a34c99aca851899799daf301ade"
+    },
+    "index.html": {
+      "bytes": 2673,
+      "sha256": "db48bf7a56a60fd445ab79b4723d5a6abb2626fdaee27ea2d8f55d49c3f7701d"
+    },
+    "oracle.json": {
+      "bytes": 227198,
+      "sha256": "62a99dbdbd1be89252edaccac2837233934b93c35634b4701ff5b8d7bc6dac54"
+    },
+    "worker.mjs": {
+      "bytes": 2886,
+      "sha256": "5e7718308c1cf0ace1441a0778b7534b46a7ce322bee41da334c286db673ca3f"
+    }
+  },
+  "schema": 1,
+  "scope": "wasm32-browser-research",
+  "source_sha256": "e8a32bbbdbadaed54fc537ad891078cdb16225313743272a523c182fd21c2358",
+  "toolchain": "emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)",
+  "wrapper_sha256": "74488afcac92c0e30c4ba003026505784e89aa4c8fb44179e9885b406b8ce777"
+}
