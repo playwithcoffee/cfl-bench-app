@@ -1,5 +1,7 @@
 # CFL Bench · First Move
 
+[First Move R8.3](https://playwithcoffee.github.io/cfl-bench-app/r83/) compares JS, streaming Wasm and hybrid replay. Select the private Pwasome.txt supplied separately. Run both orders online, saving each report. Reload offline for a separate recovery check. Keep the tab visible throughout.
+
 [Open R7 on your phone](https://playwithcoffee.github.io/cfl-bench-app/r7/) · [Original R6](https://playwithcoffee.github.io/cfl-bench-app/)
 
 Results stay on your device. Download the JSON before closing the page. Reports contain device metadata and optional labels. Share them privately.
