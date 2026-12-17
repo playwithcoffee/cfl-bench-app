@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>PWAsome · Mobile pilot</title><link rel="stylesheet" href="style.css">
+<main><small>PWASOME / R07–P2 · R1</small><h1>Mobile pilot</h1>
+<p>Keep this tab visible. Your private ZIP stays in memory on this device. Only the test report is saved.</p>
+<section><label>Private SDK package<input type="file" id="file" accept=".zip,application/zip"></label>
+<label>Phone model &amp; Android version<input id="model" maxlength="70" placeholder="Model, Android version"></label>
+<label>Test conditions<input id="conditions" maxlength="100" placeholder="Battery %, charging, power saver, refresh rate"></label>
+<button id="start" disabled>Run mobile pilot</button><button id="stop" hidden>Stop</button></section>
+<section><small id="stage" role="status">Preparing local delivery…</small><progress max="100" value="0"></progress>
+<pre id="summary"></pre><a hidden id="save">Save JSON report</a></section>
+<p>One run per tab. Reload to repeat. The 120-second limit includes correctness and timing. Use a cool phone and avoid other active apps.</p></main>
+<script type="module" src="app.js"></script></html>
