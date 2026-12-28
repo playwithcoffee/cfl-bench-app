@@ -1,0 +1,110 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>CFL · Safari replay</title>
+<style>body{background:#14191e;color:#edf4ee;font:18px system-ui;max-width:32rem;margin:15vh auto;padding:1rem}button,a{font:inherit;color:#15251c;background:#a5ebc0;border:0;padding:.8rem 1rem;border-radius:.6rem}small{color:#bad0d5}</style>
+<small>CFL BENCHMARK LAB · Q01 R1</small><h1>Safari replay</h1>
+<p>Bit range · Strong ID · Sample32</p><p id="status">Keep this tab visible. Results stay on this device.</p>
+<button id="start">Run three checks</button><a hidden id="save">Save JSON</a>
+<script type="text/plain" id="source">import {fixture} from 'BASEfixtures.mjs';
+import {kernel} from 'BASEkernels.mjs';
+import {BitRange} from 'BASElib/bits/bit_values.mjs';
+import {strongId} from 'BASElib/identity/strong_id.mjs';
+import {tryUniformU32} from 'BASElib/random/uniform_sample.mjs';
+const tag=Symbol();
+function isolated(k,bytes,n){
+ const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),out=new Uint32Array(3*n);
+ function word(i){return d.getUint16(i*4,true)+65536*d.getUint16(i*4+2,true)}
+ return function(){
+  for(let i=0;i<n;i++){
+   let v=word(i),a;
+   if(k===17)a=BitRange.tryMake(v%8192,word(i+n)%512).fitsWithin(8192);
+   else if(k===20)a=strongId(tag,32,BigInt(v))===strongId(tag,32,BigInt(word(i+n)));
+   else a=tryUniformU32(v,2147483649);
+   out[3*i]=Number(a??0);out[3*i+2]=+(a!==undefined);
+  }
+  return out;
+ }
+}
+function truth(k,f){
+ const d=f.b,n=f.n,t=new Uint32Array(n*3);
+ function u(i){let a=0n;for(let j=3;j>=0;j--)a=a*256n+BigInt(d[i*4+j]);return a}
+ for(let i=0;i<n;i++){
+  const x=u(i),p=x*2147483649n;
+  let a=k===17?(x%8192n+u(i+n)%512n<=8192n):k===20?x===u(i+n):p%4294967296n<2147483647n?undefined:p/4294967296n;
+  t[i*3]=Number(a??0);t[i*3+2]=+(a!==undefined)
+ }
+ return t
+}
+function fold(a){let h=2166136261;for(let i=0;i<a.length;i++)h=Math.imul(h^a[i],16777619);return h>>>0}
+export function replay(w,k,salt,rounds=1024){
+ const f=fixture(k,salt),n=f.n,ref=truth(k,f),log={k,salt,seed:f.seed,reference:fold(ref),results:[]};
+ const rx=new Uint32Array(w.memory.buffer,w.select_bank(0),f.x.length),tx=new Uint32Array(w.memory.buffer,w.trace_out(),ref.length);
+ rx.set(f.x);
+ function batch(){if(w.run_trace(k,0,n,0)!==ref.length)throw Error('length');return tx}
+ function scalar(){for(let i=0;i<n;i++)w.run_trace(k,i,1,0);return tx}
+ const copy=new Uint32Array(tx.length);
+ for(const [path,fn,count] of [['model',kernel(f,true),2],['S',scalar,4],['B',batch,64],['E',()=>{rx.set(f.x);copy.set(batch());return copy},64],['J',kernel(f),rounds],['isolated',isolated(k,f.b,n),rounds]]){
+  let r=0,h=1,expected=1;
+  const row={path,count,checkpoints:[]};log.results.push(row);
+  try{
+   for(;r<count;r++){
+    const a=fn(r&1);if(a.length!==ref.length)throw Error('length');
+    for(let j=0;j<a.length;j++)if(a[j]!==ref[j]){
+     const i=Math.floor(j/3);row.diff={i,j,input:f.x[i],second:f.x[i+n],expected:ref[j],actual:a[j]};throw Error('word mismatch')
+    }
+    h=Math.imul(h^fold(a),16777619);expected=Math.imul(expected^log.reference,16777619);
+    if(h!==expected)throw Error('digest');
+    if([0,3,31,255,count-1].includes(r))row.checkpoints.push([r+1,h>>>0])
+   }
+  }catch(e){row.failure={round:r+1,error:String(e),stack:e.stack}}
+ }
+ return log
+}
+
+import {study} from 'BASEcampaign.mjs';
+import {revision} from 'BASEassets.mjs';
+(async()=>{
+ if(revision!=='7e1b18aca9fcf8419231a77574f454b83d5a20c2f52cde86935086a98bd544bc')throw Error('Unexpected release');
+ const response=await fetch('BASEcompute/cfl/bridge.wasm',{integrity:'sha256-seQ3pYsvfeDSTGAMaH5uZiZ89wdewL3M4A4TvINGU1Q='});
+ const w=(await WebAssembly.instantiate(await response.arrayBuffer(),{})).instance.exports;
+ const gold=[1144966840, 3339775640, 2532484549, 2532484549, 198209687, 1681672307];
+ let j=0;
+ for(const k of [17,20,30]){
+  postMessage({progress:'Original campaign · '+k});
+  try{const row=study(w,{q:1,positive:31,backwards:0},{id:k,orderSeed:0x5183^k});
+   postMessage({study:k,reference:row.reference,counts:row.counts,raw:row.raw,failed:row.reference[0]!==gold[j]})}
+  catch(e){postMessage({study:k,error:String(e),stack:e.stack,failed:true})}
+  for(const salt of [0,0xb4a53]){
+   postMessage({progress:'Word comparisons · '+k+' · '+(salt?'secondary':'primary')});
+   const row=replay(w,k,salt);
+   postMessage({row,failed:row.reference!==gold[j++]||row.results.some(x=>x.failure)})
+  }
+ }
+ postMessage({done:true})
+})().catch(e=>postMessage({fatal:String(e),stack:e.stack}));
+</script>
+<script>
+const $=id=>document.getElementById(id);
+$('start').onclick=()=>{
+ $('start').hidden=true;
+ const report={version:'Q01-R1',started:new Date().toISOString(),browser:navigator.userAgent,hidden:false,clockPolicy:'forced 1 ms for replay only',records:[]};
+ document.onvisibilitychange=()=>{if(document.hidden)report.hidden=true};
+ let worker,timeout,done=false;
+ function finish(reason){
+  if(done)return;done=true;clearTimeout(timeout);worker?.terminate();document.onvisibilitychange=null;
+  report.reason=reason;report.status=reason||report.records.length!==9?'INCOMPLETE':report.records.some(r=>r.failed)?'FAIL':'PASS';
+  $('status').textContent=report.status+' · Save and return this result.'+(reason?' '+reason:'');
+  const a=$('save');a.href=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}));a.download='CFL_Q01_'+report.status+'.json';a.hidden=false
+ }
+ try{
+ const src=$('source').textContent.replaceAll('BASE',new URL('./lab/',location.href).href);
+ worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})),{type:'module'});
+ worker.onerror=e=>finish(e.message||'Worker load error');
+ worker.onmessage=({data:d})=>{
+  if(d.done)return finish(null);
+  if(d.progress){$('status').textContent=d.progress;return}
+  report.records.push(d);if(d.fatal)finish(d.fatal)
+ };
+ timeout=setTimeout(()=>finish('Timeout'),300000)
+ }catch(e){finish(String(e))}
+}
+</script>
