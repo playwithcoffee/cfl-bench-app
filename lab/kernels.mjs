@@ -55,6 +55,39 @@ export function kernel(f,ref=false){
     else{out[p++]=v;out[p++]=0}
     out[p++]=+valid;
   }
+  // Keep high-bit unsigned reads out of the polymorphic trace loop.
+  // JS lane uses two exact halves. The model decodes bytes separately.
+  if(k===17||k===20||k===30){
+    function word(i){
+      const j=i*4;
+      return src.getUint16(j,true)+65536*src.getUint16(j+2,true);
+    }
+    function exact(i){
+      let v=0n;
+      for(let j=i*4+3;j>=i*4;j--)v=v*256n+BigInt(b[j]);
+      return v;
+    }
+    if(ref)return function referenceWords(){
+      p=0;
+      for(let i=0;i<n;i++){
+        const a=exact(i);
+        if(k===17)put(a%8192n+exact(i+n)%512n<=8192n);
+        else if(k===20)put(a===exact(i+n));
+        else put(draw(a,2147483649,32));
+      }
+      return out.subarray(0,p);
+    };
+    return function unsignedWords(){
+      p=0;
+      for(let i=0;i<n;i++){
+        const a=word(i);
+        if(k===17)put(BitRange.tryMake(a%8192,word(i+n)%512).fitsWithin(8192));
+        else if(k===20)put(strongId(tag,32,BigInt(a))===strongId(tag,32,BigInt(word(i+n))));
+        else put(tryUniformU32(a,2147483649));
+      }
+      return out.subarray(0,p);
+    };
+  }
   function run(mode){
     p=0;
     if(k<12){
@@ -208,15 +241,13 @@ export function kernel(f,ref=false){
         case 14:{const j=1+i*4;if(ref)dv.setUint32(j,v);else{const w=new ByteWriter(buf);w.trySeek(j);w.tryWriteUint(4,v,'big')}put(dv.getUint32(j,true));break}
         case 15:{const r=ref?null:new BitReader(b,lsb);r?.trySeekBits(3+i*13);put(ref?field(b,3+i*13,13):r.tryReadBits(13));break}
         case 16:{if(ref)field(buf,3+i*13,13,v);else{const w=new BitWriter(buf,msb);w.trySeekBits(3+i*13);w.tryWriteBits(BigInt(v&8191),13)}break}
-        case 17:put(ref?v%8192+x[i+1024]%512<=8192:BitRange.tryMake(v%8192,x[i+1024]%512).fitsWithin(8192));break;
         case 18:put(ref?(1n<<BigInt(i%65))-1n:tryLowMask(64,i%65));break;
         case 19:put(ref?(wide[i]>>BigInt(i%54))&2047n:tryExtractBits(wide[i],64,i%54,11));break;
-        case 20:put(ref?i%2===0:strongId(tag,32,BigInt(v))===strongId(tag,32,BigInt(x[i+1024])));break;
         case 26:{const a=ref?encode(wide[i]):buf.subarray(0,tryEncodeUleb128(buf,0,wide[i]));put(a.length);for(const y of a)put(y);break}
         case 27:{if(ref){let y=0n;for(let j=0;j<10;j++){const c=b[i*10+j];y|=BigInt(c&127)<<BigInt(7*j);if(c<128)break}put(y,i<96)}
           else put(tryDecodeUleb128(b.subarray(i*10,i*10+10),0)?.value);break}
         case 29:case 64:put(fn(v)>>>0);break;
-        case 30:case 51:{const bound=k===30?2147483649:256;put(ref?draw(v,bound,32):tryUniformU32(v,bound));break}
+        case 51:{const bound=256;put(ref?draw(v,bound,32):tryUniformU32(v,bound));break}
         case 31:put(ref?(i%64===0?undefined:(wide[i]+23n)/24n*24n):tryRoundUpToMultipleU64(wide[i],24n));break;
         case 32:case 43:case 52:{const bound=k===52?256n:hi;
           if(ref)put(draw(wide[i],bound,64));

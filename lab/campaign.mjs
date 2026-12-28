@@ -30,6 +30,10 @@ function prepare(w,k,salt=0,bank=0){
   const tx=new Uint32Array(w.memory.buffer,w.trace_out(),16384);
   const js=kernel(f),model=kernel(f,true),a=model(0).slice();
   const b=k===29||k===64?model(1).slice():a;
+  // Independent Q01 fixture digests for primary and verification traces.
+  const golden=({17:[1144966840,3339775640],20:[2532484549,2532484549],30:[198209687,1681672307]})[k];
+  if(golden&&(salt===0||salt===0xb4a53))
+    check(fold(a)===golden[+(salt!==0)],'reference digest '+k+' salt '+salt);
   const host=new Uint32Array(a.length);
   function reset(){w.select_bank(bank);rx.set(x);if([36,46,47].includes(k))w.prepare_rank()}
   reset();
@@ -85,7 +89,7 @@ export function study(w,clock,{id:k,orderSeed}){
       expected.set(reps,d);
     }
     raw.push({p,phase,reps,ms,units:reps*f.units,block,position,digest:h>>>0,precise:ms>=target});
-    check(h===expected.get(reps),p+' timed digest');
+    check(h===expected.get(reps),p+' timed digest '+phase+' reps '+reps+' expected '+(expected.get(reps)>>>0)+' got '+(h>>>0));
     return ms;
   }
   for(const p of paths){
