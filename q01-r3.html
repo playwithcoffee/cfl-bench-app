@@ -1,0 +1,54 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>CFL · Unsigned input replay</title>
+<style>body{background:#14191e;color:#edf4ee;font:18px system-ui;max-width:32rem;margin:15vh auto;padding:1rem}button,a{font:inherit;color:#15251c;background:#a5ebc0;border:0;padding:.8rem 1rem;border-radius:.6rem}small{color:#bad0d5}</style>
+<small>CFL BENCHMARK LAB · Q01 R3</small><h1>Unsigned input replay</h1>
+<p>Keep this tab visible for about 7 minutes. Results stay on this device.</p>
+<p id="msg">Benchmark patch candidate · 31 scenarios</p>
+<button id="start">Run sequence</button><a hidden id="save">Save JSON</a>
+<script type=module>
+const $=id=>document.getElementById(id);
+$('start').onclick=async()=>{
+ $('start').hidden=true;
+ const report={version:'Q01-R3',started:new Date().toISOString(),browser:navigator.userAgent,hidden:document.hidden,rows:[],status:'INCOMPLETE'};
+ document.onvisibilitychange=()=>{if(document.hidden)report.hidden=true};
+ let worker;
+ function request(command){
+  return new Promise((resolve,reject)=>{
+   let buf='';
+   const timer=setTimeout(()=>fail('timeout'),120000);
+   function fail(message){clearTimeout(timer);reject(Error(message))}
+   worker.onerror=e=>fail(e.message||'worker load');
+   worker.onmessage=({data})=>{
+    if(data==='pwasome-worker-ready-r1'){clearTimeout(timer);resolve(data);return}
+    if(data.error){clearTimeout(timer);resolve({error:data.error});return}
+    if(typeof data.part!=='string')return fail('protocol');
+    buf+=data.part;
+    if(data.last){clearTimeout(timer);try{resolve(JSON.parse(buf))}catch(e){fail(String(e))}}
+   };
+   worker.postMessage(command)
+  })
+ }
+ try{
+  $('msg').textContent='Checking release and starting worker';
+  const {scenarios,revision}=await import('./lab/assets.mjs');
+  report.revision=revision;
+  if(revision!=='7e1b18aca9fcf8419231a77574f454b83d5a20c2f52cde86935086a98bd544bc')throw Error('Unexpected release');
+  worker=new Worker('./q01-r3/worker.mjs',{type:'module'});
+  await request('pwasome-worker-start-r1');
+  report.init=await request({op:'init'});
+  if(report.init.error||report.init.checks.length!==29)throw Error(report.init.error||'startup checks');
+  for(let id=0;id<=30;id++){
+   const scenario=scenarios[id].id;
+   $('msg').textContent=(id+1)+' / 31 · '+scenario;
+   const row=await request({op:'study',id,seed:0x916b1d,orderSeed:0x5183^id});
+   report.rows.push({id,scenario,row})
+  }
+  if(report.rows.some(x=>x.row.error))report.status='FAIL';
+  else if(!report.hidden&&report.rows.every(({id,row})=>row.id===id&&row.raw.filter(x=>x.phase==='measure').length===32))report.status='PASS'
+ }catch(e){report.error=String(e)}
+ worker?.terminate();document.onvisibilitychange=null;
+ report.finished=new Date().toISOString();
+ $('msg').textContent=report.status+' · Save and return this result.';
+ const a=$('save');a.href=URL.createObjectURL(new Blob([JSON.stringify(report)],{type:'application/json'}));a.download='CFL_Q01_R3_'+report.status+'.json';a.hidden=false
+}
+</script>
