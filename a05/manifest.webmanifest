@@ -1,0 +1,21 @@
+{
+  "name": "PWAsome Lab",
+  "short_name": "PWAsome",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101518",
+  "theme_color": "#101518",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "large.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
