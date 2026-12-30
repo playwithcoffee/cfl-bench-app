@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101518">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.png">
+<title>PWAsome Offline</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101518;color:#f4f6ed;font:16px/1.5 system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}
+main{width:min(90%,440px);padding:48px 12px;text-align:center}
+svg{width:68px;stroke:#a7efbf;stroke-width:4;fill:none;stroke-linecap:round}
+small{display:block;color:#acbcb8;font:12px monospace;letter-spacing:.12em;margin:22px 0}
+h1{font-size:clamp(28px,7vw,38px);letter-spacing:-.045em;font-weight:580;margin:0 0 8px}
+p{margin:0 auto;color:#b9c5c3;font-size:15px;max-width:32ch}
+button{font:600 17px system-ui;margin:36px 0 14px;width:100%;border:0;border-radius:12px;background:#a7efbf;color:#0d271f;padding:18px;cursor:pointer}
+button:focus-visible{outline:3px solid white;outline-offset:5px}button:disabled{background:#283b36;color:#d2efdf;cursor:progress}
+progress{display:block;width:100%;height:4px;accent-color:#a7efbf}progress[hidden]{display:none}
+output{display:block;min-height:54px;margin-top:14px;color:#abbdb7;font-size:14px;overflow-wrap:anywhere}
+</style></head><body><main>
+<svg viewBox="0 0 64 52" aria-hidden="true"><path d="M6 42V23m13 19V12m13 30V28m13 14V17m13 25V6"/></svg>
+<small>PWASOME · A05 · UPDATE 3</small>
+<h1>PWAsome Offline</h1>
+<p id="instructions">Preparing this device…</p>
+<button id="run" hidden>Save JSON</button>
+<output aria-live="polite"></output>
+</main><script type="module" src="./resume.mjs"></script></body></html>
