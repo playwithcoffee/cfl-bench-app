@@ -1,0 +1,23 @@
+{
+  "background_color": "#0b1422",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "name": "Chaplin Piano",
+  "scope": "./",
+  "short_name": "Piano",
+  "start_url": "./cal-midi-synth/index.html",
+  "theme_color": "#0b1422"
+}
