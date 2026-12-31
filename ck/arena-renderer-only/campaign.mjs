@@ -1,0 +1,1 @@
+export const token=(location.search.match(/^\?offline=([0-9a-f]{32})$/)?.[1] ?? Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')),revision='4dcc15b80c8d37529f47cc3be20fe88dc21c22f6',kernelRevision='617f80e338e91d9625aa5f8ac56e6fa1e51e7d45',netEnabled=false;

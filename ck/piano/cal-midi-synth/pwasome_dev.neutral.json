@@ -1,0 +1,19 @@
+{
+  "schema": "chaplin-kernel-app-v1",
+  "distribution": "pwasome_dev.neutral",
+  "id": "cal-midi-synth",
+  "name": "Chaplin Kernel MIDI Synth (R2 candidate)",
+  "version": "1.2.0-r2",
+  "entry": "./index.html",
+  "capabilities": {
+    "audioWorklet": true,
+    "webmidi": "optional-with-qwerty-fallback",
+    "webgpu": "optional-with-fallback",
+    "sharedArrayBuffer": "disabled"
+  },
+  "audioEngine": {
+    "library": "ChaplinAudioLibrary",
+    "version": "1.2.0",
+    "wasm": "./cal_worklet.wasm"
+  }
+}
