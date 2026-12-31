@@ -85,7 +85,7 @@ async function effects(){
   const second=note('netSecond',n.readMessage(sent.reference));need(eq(Array.from(second.payload),Array.from(payload)),'NET_OWNERSHIP');
   need(note('netAccepted',n.acceptMessage(sent.reference)).status==='accepted'&&note('netSettled',n.settleMessage(sent.reference)).status==='settled','NET_SETTLE');
   const cl=note('netClose',await bounded(n.close(ready.reference)));need(cl.status==='closed'&&cl.wasClean&&cl.code===1000,'NET_CLOSE');
- }else f.netDisposition='unavailable_static_host';
+ }else f.netDisposition='not_selected';
 }
 async function registerPwa(){
  const reg=await bounded(navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}));
@@ -107,7 +107,10 @@ try{
   report={schema:'CK_E04E_R1',token,revision,kernelRevision,origin:location.origin,status:'HOLD',error:null,netEnabled,modelMask:cmd(15),commands:[],inputs:[],frames:[]};
   report.pwa=await registerPwa();
   report.build=(await fetch('./campaign.mjs')).headers.get('X-CK-Version');need(report.build,'CACHE_VERSION');
-  report.platform={ua:navigator.userAgent,standalone:matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,touch:navigator.maxTouchPoints,online:navigator.onLine};renderer=await bounded(createRenderer($('surface')),30000);
+  report.platform={ua:navigator.userAgent,standalone:matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,touch:navigator.maxTouchPoints,online:navigator.onLine};
+  const requireGpu=new URLSearchParams(location.search).get('gpu')==='required';
+  renderer=await bounded(createRenderer($('surface'),{requireGpu}),30000);
+  report.gpu={backend:renderer.backend,gpuStatus:renderer.gpuStatus,gpuReason:renderer.gpuReason,requireGpu,canvasReplaced:Boolean(renderer.canvasReplaced)};
   store=new DisposableEntry(m,token,'range');const inspection=await bounded(store.inspect());need(inspection.status==='ready','STORAGE_INSPECT');report.inspection=plain(inspection);
   audio=new NativeContext(m,token,1);$('start').disabled=false;status('Ready — start game, move at least once, then finish when ready.');
   $('start').onclick=async e=>{

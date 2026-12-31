@@ -2,7 +2,7 @@
 const nativeCode=state=>({suspended:1,running:2,interrupted:3,closed:4})[state]??0;
 export function inspectAudio() {
 const eligible=isSecureContext && globalThis instanceof Window &&
-(location.origin === "https://playwithcoffee.github.io" && location.pathname.startsWith("/cfl-bench-app/ck/arena-on/"));
+(location.protocol==="https:" || (location.protocol==="http:" && location.hostname==="127.0.0.1" && !!location.port));
 return {status:eligible && typeof globalThis.AudioContext==="function"?"exposed":"unavailable",
 context:"Window",origin:location.origin,secure:isSecureContext,constructed:false};
 }
