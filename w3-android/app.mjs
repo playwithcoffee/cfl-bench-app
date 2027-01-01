@@ -4,6 +4,7 @@ const root=new URL('./',location.href).href,sw=navigator.serviceWorker
 const token=crypto.randomUUID(),start=Date.now(),standalone=matchMedia('(display-mode: standalone)').matches||!!navigator.standalone
 const controlled=()=>sw?.controller?.scriptURL===root+'sw.js'
 const initial=controlled()
+const predecessor='5397efbde32bf91acdafedca2d0e82dde491f955dc8e9e30fb8f2e083194aa4b'
 function bound(p,ms){
  let timer
  return Promise.race([p,new Promise((_,reject)=>timer=setTimeout(()=>reject(Error('DEADLINE')),ms))]).finally(()=>clearTimeout(timer))
@@ -31,21 +32,21 @@ async function record(write){
  try{
   return await new Promise((ok,fail)=>{
    const tx=db.transaction('receipts',write?'readwrite':'readonly',write?{durability:'strict'}:undefined)
-   const store=tx.objectStore('receipts'),read=store.get('last')
+   const store=tx.objectStore('receipts'),legacy=store.get('last'),read=store.get('last-02')
    let previous
    read.onsuccess=()=>{
     previous=read.result??null
-    if(write)store.put({token,start,standalone},'last')
+    if(write)store.put({token,start,standalone,build:2},'last-02')
    }
    tx.onabort=()=>fail(tx.error||Error('ABORT'))
-   tx.oncomplete=()=>ok({previous,durability:tx.durability??'unknown'})
+   tx.oncomplete=()=>ok({legacy:legacy.result??null,previous,durability:tx.durability??'unknown'})
   })
  }finally{db.close()}
 }
 async function run(){
  button.disabled=true
  status.textContent='Checking storage and offline files…'
- const result={schema:'pwasome-w3-1',token,start,standalone,initial,online:navigator.onLine,ua:navigator.userAgent,scope:root,hidden:document.hidden,tests:{}}
+ const result={schema:'pwasome-w3-2',build:2,token,start,standalone,initial,online:navigator.onLine,ua:navigator.userAgent,scope:root,hidden:document.hidden,tests:{}}
  document.addEventListener('visibilitychange',()=>{if(document.hidden)result.hidden=true})
  const test=async(name,fn,ms=12000)=>{
   const t=performance.now(),item=result.tests[name]={}
@@ -78,10 +79,10 @@ async function run(){
    return {...prior,strict:prior.durability==='strict',reopened:true}
  }),
  test('localStorage',async()=>{
-   const key='pwasome:w3-android:last',previous=localStorage.getItem(key)
+   const legacy=localStorage.getItem('pwasome:w3-android:last'),key='pwasome:w3-android:last-02',previous=localStorage.getItem(key)
    localStorage.setItem(key,token)
    require(localStorage.getItem(key)===token,'READBACK')
-   return {previous}
+   return {legacy,previous}
  }),
  test('networkControl',async()=>{
    try{const r=await fetch('./sw.js?probe='+token,{cache:'no-store',signal:AbortSignal.timeout(4000)})
@@ -98,7 +99,9 @@ async function run(){
    const records=[]
    for(const name of keys.filter(n=>n.startsWith(gen.cachePrefix))){
     const seal=await caches.match('./.pw-snapshot',{cacheName:name})
-    records.push({name,format:seal?(await seal.json()).format:null})
+    const m=seal?await seal.json():null
+    records.push({name,format:m?.format??null,id:m?.id,revision:m?.revision})
+    if(name===gen.cacheName)result.lineage=m?.old
    }
    result.records=records
    require(records.every(x=>x.format===1),'UNSEALED')
@@ -118,15 +121,41 @@ async function run(){
  result.coreFinishedWhileStalled=!('ok' in result.tests.syntheticStall)
  status.textContent='Finishing the update checks…'
  await Promise.all([stall,native])
- if(result.tests.snapshot.ok&&result.tests.indexedDB.ok&&result.tests.indexedDB.value.strict&&result.tests.localStorage.ok)
-  await test('maintenance',()=>client.confirmReady(gen,{ready:true,dirty:false}))
+ await test('migration',async()=>{
+  const {indexedDB,localStorage:local,snapshot}=result.tests
+  require(snapshot.ok&&indexedDB.ok&&indexedDB.value.strict&&local.ok,'HEALTH')
+  const {legacy,previous}=indexedDB.value
+  const oldName=gen.cachePrefix+predecessor
+  const old=result.records.find(x=>x.name===oldName)
+  const current=result.records.find(x=>x.name===gen.cacheName)
+  require(current?.id===gen.id&&current.revision===gen.revision&&gen.revision!==predecessor,'IDENTITY')
+  require(legacy?.token&&legacy.token===local.value.legacy&&legacy.start<start,'LEGACY_DATA')
+  require((previous?.token??null)===local.value.previous,'NEW_STORE_MISMATCH')
+  require(result.lineage?.length===1&&result.lineage[0][0]===oldName&&gen.copied===5,'LINEAGE')
+  require(result.records.length===(old?2:1),'EXTRA_GENERATION')
+  if(old)require(old.id===result.lineage[0][1]&&old.revision===predecessor,'OLD_ID')
+  else require(previous?.build===2,'MISSING_PREDECESSOR')
+  return {oldName,oldPresent:!!old,previousId:result.lineage[0][1]}
+ })
+ if(result.tests.migration.ok&&!result.hidden&&result.coreFinishedWhileStalled){
+  await test('maintenance',async()=>{
+   const outcome=await client.confirmReady(gen,{ready:true,dirty:false})
+   result.maintenanceOutcome=outcome
+   const names=(await caches.keys()).filter(n=>n.startsWith(gen.cachePrefix))
+   result.after=names
+   const m=result.tests.migration.value
+   require(outcome.kind==='confirmed'&&JSON.stringify(outcome.removed)===JSON.stringify(m.oldPresent?[m.oldName]:[]),'RETIREMENT')
+   require(names.length===1&&names[0]===gen.cacheName,'CACHE_SET')
+   return outcome
+  })
+ }
  fake.dispose();client.dispose()
  result.finished=Date.now()
  result.status=Object.values(result.tests).every(t=>t.ok)&&result.tests.indexedDB.value.strict&&result.coreFinishedWhileStalled&&!result.hidden&&result.tests.maintenance?.value.kind==='confirmed'?'COLLECTED':'REVIEW'
  link.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
  link.download='PWAsome_W3_'+token+'.json'
  button.hidden=true;link.hidden=false
- status.textContent='Run complete. Keep the JSON file. Reopen the app for another run.'
+ status.textContent='Build 02 complete. Keep the JSON file. Reopen for the next run.'
  link.click()
 }
 button.onclick=()=>run().catch(e=>{status.textContent=String(e);button.disabled=false})
